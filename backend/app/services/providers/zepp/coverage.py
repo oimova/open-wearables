@@ -1,8 +1,8 @@
 from app.schemas.enums import SeriesType
 from app.schemas.enums.health_score_category import HealthScoreCategory
 
-# Workout-context only (sportDetail `heartRate`), gated by settings.ingest_workout_samples.
-TIMESERIES: frozenset[SeriesType] = frozenset({SeriesType.heart_rate})
+# Heart rate: sportDetail (gated by settings.ingest_workout_samples) and /heartrates; the rest come from data_247.py.
+TIMESERIES: frozenset[SeriesType] = frozenset({SeriesType.heart_rate, SeriesType.resting_heart_rate, SeriesType.steps})
 
 # EventRecordDetail fields populated by workouts.py (/users/-/sports + /users/-/sportDetail).
 WORKOUT_FIELDS: frozenset[str] = frozenset(
@@ -17,6 +17,16 @@ WORKOUT_FIELDS: frozenset[str] = frozenset(
     }
 )
 
-SLEEP_FIELDS: frozenset[str] = frozenset()
+SLEEP_FIELDS: frozenset[str] = frozenset(
+    {
+        "sleep_total_duration_minutes",
+        "sleep_time_in_bed_minutes",
+        "sleep_efficiency_score",
+        "sleep_deep_minutes",
+        "sleep_light_minutes",
+        "sleep_awake_minutes",
+        "is_nap",
+    }
+)
 
 HEALTH_SCORES: frozenset[HealthScoreCategory] = frozenset()
