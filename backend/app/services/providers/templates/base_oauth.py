@@ -64,6 +64,11 @@ class BaseOAuthTemplate(ABC):
         """Returns provider OAuth credentials."""
         pass
 
+    @property
+    def refresh_url(self) -> str:
+        """Token refresh endpoint. Defaults to the token endpoint; override if the provider uses a separate one."""
+        return self.endpoints.token_url
+
     use_pkce: bool = False
     auth_method: AuthenticationMethod = AuthenticationMethod.BASIC_AUTH
 
@@ -139,7 +144,7 @@ class BaseOAuthTemplate(ABC):
 
         try:
             response = httpx.post(
-                self.endpoints.token_url,
+                self.refresh_url,
                 data=data,
                 headers=headers,
                 timeout=30.0,
