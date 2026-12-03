@@ -4,6 +4,8 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
 
+from pydantic import ValidationError
+
 from app.config import settings
 from app.constants.workout_types import get_unified_zepp_workout_type
 from app.database import DbSession
@@ -19,6 +21,7 @@ from app.services.event_record_service import event_record_service
 from app.services.providers.templates.base_workouts import BaseWorkoutsTemplate
 from app.services.timeseries_service import timeseries_service
 from app.utils.sentry_helpers import log_and_capture_error
+from app.utils.structured_logging import log_structured
 
 DEFAULT_LOOKBACK_DAYS = 30
 
@@ -183,7 +186,19 @@ class ZeppWorkouts(BaseWorkoutsTemplate):
 
         count = 0
         for item in self.get_workouts(db, user_id, start, end):
-            raw = ZeppSportJSON(**item)
+            try:
+                raw = ZeppSportJSON(**item)
+            except ValidationError as exc:
+                log_structured(
+                    self.logger,
+                    "warning",
+                    "Failed to parse Zepp sport item",
+                    provider="zepp",
+                    action="zepp_parse_error",
+                    user_id=str(user_id),
+                    error=str(exc),
+                )
+                continue
             hr_series = self._fetch_hr_series(db, user_id, raw)
             record, detail = self._normalize_workout(raw, user_id, hr_series)
             created_record = event_record_service.create(db, record)
