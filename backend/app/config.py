@@ -215,6 +215,10 @@ class Settings(BaseSettings):
     zepp_authorize_url: str = "https://user.huami.com/oauth/index.html"
     zepp_auth_url: str = "https://auth.huami.com"
     zepp_api_url: str = "https://api-open.huami.com"
+    # 24/7 data types to pull; drop one here when Zepp does not grant its scope.
+    zepp_247_data_types: str = "sleep,heart_rate,resting_heart_rate,steps"
+    # Huami's RSA public key (PEM) for the push-subscription signature; push is invite-only.
+    zepp_webhook_public_key: str | None = None
 
     # ULTRAHUMAN OAUTH SETTINGS
     ultrahuman_client_id: str | None = None

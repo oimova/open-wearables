@@ -1,7 +1,9 @@
 from app.config import settings
 from app.services.providers.base_strategy import BaseProviderStrategy, ProviderCapabilities, ProviderCoverage
 from app.services.providers.zepp.coverage import HEALTH_SCORES, SLEEP_FIELDS, TIMESERIES, WORKOUT_FIELDS
+from app.services.providers.zepp.data_247 import Zepp247Data
 from app.services.providers.zepp.oauth import ZeppOAuth
+from app.services.providers.zepp.webhook_handler import ZeppWebhookHandler
 from app.services.providers.zepp.workouts import ZeppWorkouts
 
 
@@ -23,8 +25,8 @@ class ZeppStrategy(BaseProviderStrategy):
             api_base_url=self.api_base_url,
             oauth=self.oauth,
         )
-        # Sleep / resting HR / HRV come with the 24/7 follow-up.
-        self.data_247 = None
+        self.data_247 = Zepp247Data(provider_name=self.name, api_base_url=self.api_base_url, oauth=self.oauth)
+        self.webhooks = ZeppWebhookHandler(workouts=self.workouts, data_247=self.data_247)
 
     @property
     def name(self) -> str:
@@ -45,5 +47,5 @@ class ZeppStrategy(BaseProviderStrategy):
 
     @property
     def capabilities(self) -> ProviderCapabilities:
-        # Push subscriptions are invite-only; scheduled REST pull is the baseline.
-        return ProviderCapabilities(rest_pull=True)
+        # Push subscriptions are invite-only and carry no data: REST pull stays the baseline.
+        return ProviderCapabilities(rest_pull=True, webhook_ping=True)
