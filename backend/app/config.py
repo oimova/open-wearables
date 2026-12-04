@@ -207,6 +207,15 @@ class Settings(BaseSettings):
     # Strava API max is 200 activities per page
     strava_events_per_page: int = 200
 
+    # ZEPP (AMAZFIT) OAUTH SETTINGS
+    zepp_client_id: str | None = None
+    zepp_client_secret: SecretStr | None = None
+    zepp_default_scope: str = "profile sport sportDetail activity sleep heartrate"
+    # Global hosts; CN accounts use user-cn / api-open-cn style hosts, so keep them configurable.
+    zepp_authorize_url: str = "https://user.huami.com/oauth/index.html"
+    zepp_auth_url: str = "https://auth.huami.com"
+    zepp_api_url: str = "https://api-open.huami.com"
+
     # ULTRAHUMAN OAUTH SETTINGS
     ultrahuman_client_id: str | None = None
     ultrahuman_client_secret: SecretStr | None = None
